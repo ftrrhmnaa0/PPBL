@@ -4,40 +4,44 @@ import '../models/produk.dart';
 class ProductCard extends StatelessWidget {
   final Produk produk;
   final VoidCallback onTambah;
+  final VoidCallback onFavorit;
 
   const ProductCard({
     super.key,
     required this.produk,
     required this.onTambah,
+    required this.onFavorit,
   });
 
-  @override
+
+ @override
   Widget build(BuildContext context) {
-    final warna = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
     return Card(
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: warna.primaryContainer,
-          child: Text(produk.ikon),
-        ),
         title: Text(
           produk.nama,
-          style: Theme.of(context).textTheme.titleMedium,
+          style: theme.textTheme.titleMedium,
         ),
         subtitle: Text(
           'Rp${produk.harga}',
-          style: TextStyle(
-            color: warna.primary,
-            fontWeight: FontWeight.bold,
-          ),
+          style: theme.textTheme.bodyMedium,
         ),
-        trailing: IconButton(
-          onPressed: onTambah,
-          icon: Icon(
-            Icons.add_shopping_cart,
-            color: warna.primary,
-          ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.favorite_border),
+              tooltip: 'Tandai favorit',
+              onPressed: onFavorit,
+            ),
+            IconButton(
+              icon: const Icon(Icons.add_circle),
+              color: theme.colorScheme.primary,
+              onPressed: onTambah,
+            ),
+          ],
         ),
       ),
     );

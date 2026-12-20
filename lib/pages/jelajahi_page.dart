@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/cart_cubit.dart';
 import '../models/produk.dart';
 import '../widgets/product_card.dart';
+import '../helpers/hive_helper.dart';
+import '../models/produk_favorit.dart';
 
 class JelajahiPage extends StatefulWidget {
   const JelajahiPage({super.key});
@@ -40,6 +42,17 @@ class _JelajahiPageState extends State<JelajahiPage> {
       ikon: '🍚',
     ),
   ];
+
+  Future<void> simpanFavorit(Produk produk) async {
+    final favorit = ProdukFavorit(
+      idProduk: produk.id,
+      nama: produk.nama,
+      harga: produk.harga,
+    );
+
+    await HiveHelper.box.put(produk.id, favorit);
+  }
+  
 
   @override
   void dispose() {
@@ -106,20 +119,12 @@ class _JelajahiPageState extends State<JelajahiPage> {
 
                       return ProductCard(
                         produk: produk,
-                        onTambah: () {
-                          context
-                              .read<CartCubit>()
-                              .tambah(produk);
-
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${produk.nama} ditambahkan',
-                              ),
-                            ),
-                          );
-                        },
+                          onTambah: () {
+                            context.read<CartCubit>().tambah(produk);
+                          },
+                          onFavorit: () {
+                            simpanFavorit(produk);
+                          },
                       );
                     },
                   ),
